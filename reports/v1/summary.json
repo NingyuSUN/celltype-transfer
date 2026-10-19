@@ -1,0 +1,82 @@
+{
+  "endometrium": {
+    "n_cells": 17750,
+    "n_excluded_unmapped": 557,
+    "class_counts": {
+      "stromal_fibroblast": 4790,
+      "lymphoid": 4394,
+      "epithelial": 4171,
+      "myeloid": 1739,
+      "ciliated": 1035,
+      "endothelial": 793,
+      "perivascular": 719,
+      "uterine_smooth_muscle": 109
+    }
+  },
+  "all_tissues": {
+    "n_cells": 49668,
+    "n_excluded_unmapped": 1324,
+    "class_counts": {
+      "perivascular": 16228,
+      "endothelial": 9054,
+      "stromal_fibroblast": 9047,
+      "lymphoid": 5069,
+      "epithelial": 5038,
+      "myeloid": 2878,
+      "uterine_smooth_muscle": 1227,
+      "ciliated": 1127
+    }
+  },
+  "seal_sha256": "47db2b7abb8936f6b02553ab3a232d7a9902ac4e51fd846796aa92c4ac177855",
+  "superiority_rule": "interval lower bound above zero",
+  "primary": [
+    {
+      "subset": "endometrium",
+      "candidate": "M1_scgpt_finetune",
+      "baseline": "B1_logistic_regression",
+      "point_estimate": 0.003968051047066323,
+      "ci_lower": -0.002212453643804402,
+      "ci_upper": 0.031970022293348,
+      "n_donors": 4,
+      "draws": 2000,
+      "seed": 2026,
+      "positive_favors": "first method"
+    },
+    {
+      "subset": "endometrium",
+      "candidate": "M1_scgpt_finetune",
+      "baseline": "B3_scgpt_zero_shot",
+      "point_estimate": 0.007816947112856631,
+      "ci_lower": -0.004881473880435028,
+      "ci_upper": 0.027224162094679594,
+      "n_donors": 4,
+      "draws": 2000,
+      "seed": 2026,
+      "positive_favors": "first method"
+    },
+    {
+      "subset": "endometrium",
+      "candidate": "B3_scgpt_zero_shot",
+      "baseline": "B1_logistic_regression",
+      "point_estimate": -0.003848896065790308,
+      "ci_lower": -0.012334950584570459,
+      "ci_upper": 0.03109597902208794,
+      "n_donors": 4,
+      "draws": 2000,
+      "seed": 2026,
+      "positive_favors": "first method"
+    },
+    {
+      "subset": "endometrium",
+      "candidate": "M1_scgpt_finetune",
+      "baseline": "B2_knn_pca",
+      "point_estimate": -0.016309490311924524,
+      "ci_lower": -0.02065719115559217,
+      "ci_upper": 0.008086979201279543,
+      "n_donors": 4,
+      "draws": 2000,
+      "seed": 2026,
+      "positive_favors": "first method"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+dataset	author_column	author_label	coarse_class	rationale
+source	Cell type	dS	stromal_fibroblast	decidualized endometrial stroma (CELLxGENE CL: stromal cell of ovary, a curation artifact)
+source	Cell type	eS	stromal_fibroblast	non-decidualized endometrial stroma
+source	Cell type	Fibroblast C7	stromal_fibroblast	C7+ fibroblast, mesenchymal
+source	Cell type	PV MYH11	perivascular	perivascular cell
+source	Cell type	PV STEAP4	perivascular	perivascular cell
+source	Cell type	uSMC	uterine_smooth_muscle	uterine smooth muscle
+source	Cell type	Endothelial ACKR1	endothelial	venous endothelium
+source	Cell type	Endothelial SEMA3G	endothelial	arterial endothelium
+source	Cell type	Lumenal	epithelial	luminal epithelium (unciliated)
+source	Cell type	SOX9	epithelial	SOX9+ epithelium
+source	Cell type	Glandular	epithelial	glandular epithelium
+source	Cell type	Ciliated	ciliated	ciliated epithelium
+source	Cell type	Lymphoid	lymphoid	lymphoid immune
+source	Cell type	Myeloid	myeloid	myeloid immune
+source	Cell type	Other_sup	EXCLUDE	unspecified supporting cells
+source	Cell type	Other	EXCLUDE	unassigned
+target	author_cell_type	dS1	stromal_fibroblast	decidualized stroma
+target	author_cell_type	dS2	stromal_fibroblast	decidualized stroma
+target	author_cell_type	dS3	stromal_fibroblast	decidualized stroma
+target	author_cell_type	eS-proliferative	stromal_fibroblast	proliferative endometrial stroma
+target	author_cell_type	Stromal	stromal_fibroblast	stroma
+target	author_cell_type	C7-Fibroblast	stromal_fibroblast	C7+ fibroblast, as source Fibroblast C7
+target	author_cell_type	RUNX3+_Fibroblast	stromal_fibroblast	fibroblast
+target	author_cell_type	PV-MYH11_CDKN1A+	perivascular	perivascular cell
+target	author_cell_type	PV-MYH11_CDKN1A-	perivascular	perivascular cell
+target	author_cell_type	PV-STEAP4	perivascular	perivascular cell
+target	author_cell_type	uSMC	uterine_smooth_muscle	uterine smooth muscle
+target	author_cell_type	Blood endothelial	endothelial	blood vessel endothelium
+target	author_cell_type	Capillary	endothelial	capillary endothelium
+target	author_cell_type	Artery	endothelial	arterial endothelium
+target	author_cell_type	tPCV	endothelial	venular endothelium
+target	author_cell_type	PCV	endothelial	venular endothelium
+target	author_cell_type	aPCV	endothelial	venular endothelium
+target	author_cell_type	EndoMT	endothelial	CELLxGENE CL endothelial cell of uterus
+target	author_cell_type	HEV	endothelial	high endothelial venule
+target	author_cell_type	Tip	endothelial	tip endothelium
+target	author_cell_type	L_Endo	endothelial	lymphatic endothelium; absent from source subtypes, endothelial lineage
+target	author_cell_type	Gland-sec-progenitor-A	epithelial	glandular secretory progenitor
+target	author_cell_type	Gland-sec-progenitor-B	epithelial	glandular secretory progenitor
+target	author_cell_type	HMGB2-Prolif	epithelial	proliferating epithelium (CL epithelial cell)
+target	author_cell_type	Unciliated epithelial	epithelial	unciliated epithelium
+target	author_cell_type	Sox9-Glandular	epithelial	SOX9+ glandular epithelium
+target	author_cell_type	MUC16+_Gland_sec	epithelial	glandular secretory epithelium
+target	author_cell_type	Lumenal	epithelial	luminal epithelium (CELLxGENE CL multiciliated is inconsistent with the author label)
+target	author_cell_type	Ciliated	ciliated	ciliated epithelium
+target	author_cell_type	B-cells	lymphoid	B cell
+target	author_cell_type	TMEM-CD4	lymphoid	memory CD4 T cell
+target	author_cell_type	TMEM-CD8	lymphoid	memory CD8 T cell
+target	author_cell_type	Res-Mem-T	lymphoid	resident memory T cell
+target	author_cell_type	TReg	lymphoid	regulatory T cell
+target	author_cell_type	ILC	lymphoid	innate lymphoid cell
+target	author_cell_type	NK-cells	lymphoid	natural killer cell
+target	author_cell_type	Macrophage	myeloid	macrophage
+target	author_cell_type	Mast	myeloid	mast cell, myeloid lineage
+target	author_cell_type	Fibrocytes	EXCLUDE	circulating fibrocyte, ambiguous lineage
+target	author_cell_type	Tissue-resident-vascular-progenitor	EXCLUDE	fibro/adipogenic progenitor, no source counterpart
+target	author_cell_type	Hematopoietic-progenitor	EXCLUDE	no source counterpart
+target	author_cell_type	Immune	EXCLUDE	unspecified immune
+target	author_cell_type	Myoepithelial	EXCLUDE	no source counterpart

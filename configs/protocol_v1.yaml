@@ -1,0 +1,105 @@
+schema_version: 1
+status: PRESPECIFIED_AFTER_METADATA_AUDIT_BEFORE_ANY_FIT
+prespecified_date: '2026-10-16'
+question: >-
+  Does fine-tuning a single-cell foundation model (scGPT, whole-human checkpoint)
+  annotate cell types in an independent study of the human uterus better than
+  strong simple baselines trained on the same source cells?
+metadata_audit: reports/m0_metadata_audit (labels, donors, tissues, count encoding only)
+data:
+  source:
+    study: Garcia-Alonso et al. 2021, Nat Genet (CELLxGENE collection 32f2fd23-ec74-486f-9544-e5b2f41725f5)
+    dataset_id: 9ddea8d9-cc4c-420a-90f6-880996f808d4
+    url: https://datasets.cellxgene.cziscience.com/9e5af8b8-0905-40ca-bd43-189e262d5a66.h5ad
+    sha256: 85500c23bbd1cd1a12d0a22b189e5cda741e914dda4c0b760e0efc1b573b2a60
+    label_column: Cell type
+    donors: 15
+  target:
+    study: PNAS 2024, five newly profiled donors (CELLxGENE collection ab6823e0-506e-461b-b1f9-d30e69a01687)
+    dataset_id: 8f3e7fcf-0b16-4a29-a5f1-a7a8b267d689
+    url: https://datasets.cellxgene.cziscience.com/e02e5990-fede-40c2-be39-5505e8ef4992.h5ad
+    sha256: d401807a462ea5f98f41b5af6d828bde23e9440a2f70df3aae03d9d784125d11
+    label_column: author_cell_type
+    donors: 5
+  excluded_dataset: >-
+    The PNAS 20-donor integrated dataset (8a961a54-...) contains source donors
+    A13, A30, E1, E2 and E3 and is never used.
+  donor_overlap_check: source and target donor IDs must be disjoint
+  counts: raw integer counts from adata.raw.X
+labels:
+  map: configs/label_map.tsv
+  basis: author labels; CELLxGENE ontology terms are inconsistent across the two studies
+  classes: [stromal_fibroblast, perivascular, uterine_smooth_muscle, endothelial, epithelial, ciliated, lymphoid, myeloid]
+  unmapped_label: error
+  excluded_cells: counted_and_reported
+splits:
+  n_validation_donors: 3
+  seed: 2026
+  source_validation_donors: seeded choice of n_validation_donors of the 15 source donors, recorded in the split receipt
+  source_training_donors: remaining 12
+  validation_use: candidate, hyperparameter and epoch selection only
+  target_use: final evaluation once, after predictions are sealed
+  target_primary: tissue == endometrium
+  target_secondary: all target cells (adds myometrium, a tissue shift)
+features:
+  genes: present in both datasets and in the scGPT vocabulary
+  n_hvg: 3000
+  hvg: scanpy seurat flavour on log1p CP10k of the training cells only
+  normalization: normalize_total 1e4 then log1p, per cell
+training_cells:
+  per_class_cap: 4000
+  subsample: at most per_class_cap cells per class from training donors, splits.seed; all cells of smaller classes
+  same_cells_for_every_method: true
+methods:
+  M0_majority: most frequent training class
+  B1_logistic_regression:
+    input: log1p CP10k of the 3000 HVGs, genes scaled to unit variance (no centering) and clipped at 10
+    model: multinomial L2 logistic regression, lbfgs, max_iter 2000
+    C_candidates: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+  B2_knn_pca:
+    input: 50 PCs fitted on training cells (same scaled HVGs)
+    k_candidates: [5, 15, 50]
+  B3_scgpt_zero_shot:
+    embedding: scgpt.tasks.cell_emb.get_batch_cell_embeddings (CLS, L2-normalized) on the HVG raw counts, max_length 1201, pretrained weights frozen
+    classifier: multinomial L2 logistic regression on the embeddings
+    C_candidates: [0.001, 0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+  M1_scgpt_finetune:
+    checkpoint:
+      source: scGPT whole-human, official Google Drive folder 1oWh_-ZRdhtoGQ2Fw24HP41FgLoomVo-y
+      sha256: {best_model.pt: 6cb5d451ab5c4b33eb673adbe4fddc61d2389df1b89b7651a9fe2e557572b922,
+        args.json: c18e075e018140cb8b2d9029387b9de26607a5ce6a8ccabd6ead70cd76b95d60,
+        vocab.json: acca93d114ca62c3f0f50debbd23e8c87f0714f4737764454f6b2b13f2e8580f}
+    settings_source: scGPT tutorials/Tutorial_Annotation.ipynb
+    settings: {objective: CLS_only, input_style: binned, n_bins: 51, include_zero_gene: false,
+      lr: 1.0e-4, epochs: 10, dropout: 0.2, schedule: StepLR_per_epoch_gamma_0.9, amp: true,
+      adam_eps: 1.0e-4, nlayers_cls: 3, freeze: false, cell_emb_style: cls}
+    deviations_from_tutorial:
+      max_seq_len: 1201 instead of 3001; equals the checkpoint pretraining length (args.json max_seq_len 1200 plus CLS); cells with more nonzero HVGs keep a random 1200 genes per batch, as tokenize_and_pad_batch does
+      batch: 16 cells x 2 gradient-accumulation steps = effective 32, for T4 memory
+      padding: per-batch to the longest cell instead of to the dataset maximum
+      attention: PyTorch TransformerEncoder (flash-attn not installed); architecture from checkpoint args.json
+    epoch_selection: highest validation-donor macro F1
+    seeds: [0, 1, 2]
+    final_prediction: per-cell mean of the three seeds' class probabilities
+selection_metric: validation_donor_macro_F1
+evaluation:
+  primary_metric: macro_F1_over_8_classes
+  secondary_metrics: [balanced_accuracy, accuracy, per_class_F1, per_donor_macro_F1]
+  comparisons: [M1_minus_B1, M1_minus_B3, B3_minus_B1]
+  uncertainty: donor bootstrap of the paired macro-F1 difference, 2000 draws, seed 2026; 5 target donors, so intervals are wide
+  superiority_rule: interval lower bound above zero
+  claims_excluded: [clinical use, unseen cell types, other tissues, other foundation models]
+amendments:
+  A1_2026-10-19:
+    change: logistic-regression C grid for B1 and B3 extended from [0.01, 0.1, 1] to [0.001, 0.01, 0.1, 1, 10, 100]
+    reason: in the first runs B1 selected the lower boundary (0.01) and B3 the upper boundary (1.0) on validation donors
+    information_used: source validation-donor macro F1 only; target labels never loaded
+    effect: strengthens two comparators; the earlier runs were engineering smoke runs or are superseded
+  A2_2026-10-19:
+    change: B3 (zero-shot embedding classifier) C grid extended with 1000 and 10000
+    reason: after A1 the selected C was again the upper boundary (100); validation macro F1 still rose (0.930, 0.941, 0.944 for C 1, 10, 100); embeddings are L2-normalized, so weak regularization is plausible
+    information_used: source validation-donor macro F1 only; target labels never loaded
+    procedure: the classifier is refitted on the frozen embeddings saved by the CT2 run (no new scGPT forward pass), then all predictions are resealed
+compute:
+  platform: Kaggle notebooks, NVIDIA T4
+  record: gpu, driver, cuda, torch, package versions, wall time, input and output SHA256

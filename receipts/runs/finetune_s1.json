@@ -1,0 +1,85 @@
+{
+  "family": "finetune",
+  "seed": 1,
+  "smoke": {
+    "epochs": null,
+    "limit_cells": null
+  },
+  "engineering_smoke": false,
+  "python": "3.11.16",
+  "target_labels_loaded": false,
+  "torch": "2.1.2+cu121",
+  "cuda": "12.1",
+  "gpu": "Tesla T4",
+  "info": {
+    "best_epoch": 10,
+    "best_validation_macro_f1": 0.9481057709958514,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.1611711480960875,
+        "minutes": 4.505658280883336,
+        "validation_macro_f1": 0.9312479766271636
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.10149940243365334,
+        "minutes": 11.618579471200004,
+        "validation_macro_f1": 0.9276555342018828
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.07781706765502483,
+        "minutes": 18.770836379550005,
+        "validation_macro_f1": 0.9343994416664247
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.06420458839848879,
+        "minutes": 25.91426571688333,
+        "validation_macro_f1": 0.9117037707595745
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.05273564656996135,
+        "minutes": 33.03576071106667,
+        "validation_macro_f1": 0.9436027154787281
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.03990684158194784,
+        "minutes": 40.16107329623333,
+        "validation_macro_f1": 0.9470621122167859
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.03212083640037808,
+        "minutes": 47.27064318126667,
+        "validation_macro_f1": 0.941719688331284
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.02481250510468812,
+        "minutes": 54.39281803378333,
+        "validation_macro_f1": 0.943350831584327
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.017450697352360548,
+        "minutes": 61.49169592656666,
+        "validation_macro_f1": 0.9409089766976182
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.013992004957676123,
+        "minutes": 68.66895160505001,
+        "validation_macro_f1": 0.9481057709958514
+      }
+    ]
+  },
+  "seconds": 4581.088409656,
+  "methods": [
+    "M1_scgpt_finetune"
+  ],
+  "n_target": 50992
+}

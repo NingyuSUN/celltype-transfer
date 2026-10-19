@@ -1,0 +1,12 @@
+cell_type	Ciliated	Endothelial ACKR1	Endothelial SEMA3G	Fibroblast C7	Glandular	Lumenal	Lymphoid	Myeloid	Other	Other_sup	PV MYH11	PV STEAP4	SOX9	dS	eS	uSMC
+ciliated cell	3189	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+endothelial cell of uterus	0	7188	389	0	0	0	0	0	0	0	0	0	0	0	0	0
+epithelial cell	0	0	0	0	0	14252	0	0	0	0	0	0	3646	0	0	0
+fibroblast	0	0	0	932	0	0	0	0	0	0	0	0	0	0	0	0
+glandular secretory epithelial cell	0	0	0	0	13100	0	0	0	0	0	0	0	0	0	0	0
+leukocyte	0	0	0	0	0	0	2311	0	0	0	0	0	0	0	0	0
+myeloid cell	0	0	0	0	0	0	0	761	0	0	0	0	0	0	0	0
+stromal cell of ovary	0	0	0	0	0	0	0	0	0	0	0	0	0	24436	12675	0
+supporting cell	0	0	0	0	0	0	0	0	0	1184	3414	3345	0	0	0	0
+unknown	0	0	0	0	0	0	0	0	1739	0	0	0	0	0	0	0
+uterine smooth muscle cell	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	7746

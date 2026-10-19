@@ -1,0 +1,9 @@
+	stromal_fibroblast	perivascular	uterine_smooth_muscle	endothelial	epithelial	ciliated	lymphoid	myeloid
+stromal_fibroblast	4167	387	66	3	3	14	147	3
+perivascular	29	679	3	0	0	2	6	0
+uterine_smooth_muscle	10	9	68	0	9	8	5	0
+endothelial	0	0	0	787	0	1	5	0
+epithelial	15	5	7	26	3726	293	71	28
+ciliated	0	0	0	0	7	1028	0	0
+lymphoid	1	0	0	0	7	8	4330	48
+myeloid	0	0	0	0	0	2	339	1398

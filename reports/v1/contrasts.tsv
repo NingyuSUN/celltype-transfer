@@ -1,0 +1,9 @@
+subset	candidate	baseline	point_estimate	ci_lower	ci_upper	n_donors	draws	seed	positive_favors
+endometrium	M1_scgpt_finetune	B1_logistic_regression	0.003968051047066323	-0.002212453643804402	0.031970022293348	4	2000	2026	first method
+endometrium	M1_scgpt_finetune	B3_scgpt_zero_shot	0.007816947112856631	-0.004881473880435028	0.027224162094679594	4	2000	2026	first method
+endometrium	B3_scgpt_zero_shot	B1_logistic_regression	-0.003848896065790308	-0.012334950584570459	0.03109597902208794	4	2000	2026	first method
+endometrium	M1_scgpt_finetune	B2_knn_pca	-0.016309490311924524	-0.02065719115559217	0.008086979201279543	4	2000	2026	first method
+all_tissues	M1_scgpt_finetune	B1_logistic_regression	-0.0010860209094850637	-0.0037702354442317176	0.03207831655303328	5	2000	2026	first method
+all_tissues	M1_scgpt_finetune	B3_scgpt_zero_shot	-0.002554894569251287	-0.009435864747899548	0.00016774915695594306	5	2000	2026	first method
+all_tissues	B3_scgpt_zero_shot	B1_logistic_regression	0.0014688736597662233	-0.0027678688976499055	0.04174411195613792	5	2000	2026	first method
+all_tissues	M1_scgpt_finetune	B2_knn_pca	-0.008826813728150418	-0.01446656185468631	-0.001958279020946363	5	2000	2026	first method

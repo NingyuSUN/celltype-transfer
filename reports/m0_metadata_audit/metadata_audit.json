@@ -1,0 +1,227 @@
+{
+  "source": {
+    "label": "source",
+    "n_cells": 100307,
+    "n_genes": 27506,
+    "obs_columns": [
+      "SampleID",
+      "log2p1_count",
+      "percent_mito",
+      "n_genes",
+      "donor_id",
+      "BiopsyType",
+      "Location",
+      "Binary Stage",
+      "Stage",
+      "Broad cell type",
+      "Cell type",
+      "CellCycle Phase",
+      "assay_ontology_term_id",
+      "cell_type_ontology_term_id",
+      "development_stage_ontology_term_id",
+      "disease_ontology_term_id",
+      "self_reported_ethnicity_ontology_term_id",
+      "is_primary_data",
+      "sex_ontology_term_id",
+      "tissue_ontology_term_id",
+      "suspension_type",
+      "tissue_type",
+      "cell_type",
+      "assay",
+      "disease",
+      "sex",
+      "tissue",
+      "self_reported_ethnicity",
+      "development_stage",
+      "observation_joinid"
+    ],
+    "var_columns": [
+      "n_cells",
+      "gene_symbols",
+      "feature_is_filtered",
+      "feature_name",
+      "feature_reference",
+      "feature_biotype",
+      "feature_length",
+      "feature_type"
+    ],
+    "has_raw": true,
+    "raw_sample_integer": true,
+    "raw_sample_max": 1203.0,
+    "author_label_columns": [
+      "Broad cell type",
+      "Cell type"
+    ],
+    "donor_id": {
+      "SAMN15049048": 20816,
+      "A13": 18423,
+      "A30": 17000,
+      "SAMN15049047": 7095,
+      "SAMN15049049": 6737,
+      "E1": 6678,
+      "SAMN15049045": 3384,
+      "SAMN15049043": 3069,
+      "E3": 3018,
+      "SAMN15049044": 3002,
+      "SAMN15049046": 2945,
+      "E2": 2287,
+      "SAMN15049051": 2025,
+      "SAMN15049042": 1958,
+      "SAMN15049050": 1870
+    },
+    "tissue": {
+      "endometrium": 100307
+    },
+    "assay": {
+      "10x 3' v3": 64884,
+      "10x 3' v2": 35423
+    },
+    "suspension_type": {
+      "cell": 100307
+    },
+    "disease": {
+      "normal": 100307
+    },
+    "cell_type": {
+      "stromal cell of ovary": 37111,
+      "epithelial cell": 17898,
+      "glandular secretory epithelial cell": 13100,
+      "supporting cell": 7943,
+      "uterine smooth muscle cell": 7746,
+      "endothelial cell of uterus": 7577,
+      "ciliated cell": 3189,
+      "leukocyte": 2311,
+      "unknown": 1739,
+      "fibroblast": 932,
+      "myeloid cell": 761
+    },
+    "development_stage": {
+      "young adult stage": 52901,
+      "37-year-old stage": 18423,
+      "third decade stage": 17000,
+      "29-year-old stage": 6678,
+      "26-year-old stage": 5305
+    }
+  },
+  "target": {
+    "label": "target",
+    "n_cells": 50992,
+    "n_genes": 35477,
+    "obs_columns": [
+      "mapped_reference_annotation",
+      "donor_id",
+      "self_reported_ethnicity_ontology_term_id",
+      "donor_living_at_sample_collection",
+      "donor_menopausal_status",
+      "sample_uuid",
+      "sample_preservation_method",
+      "tissue_ontology_term_id",
+      "development_stage_ontology_term_id",
+      "sample_derivation_process",
+      "menstrual_phase_at_collection",
+      "donor_BMI_at_collection",
+      "tissue_type",
+      "suspension_derivation_process",
+      "suspension_dissociation_reagent",
+      "suspension_dissociation_time",
+      "suspension_uuid",
+      "suspension_type",
+      "library_uuid",
+      "assay_ontology_term_id",
+      "sequencing_platform",
+      "is_primary_data",
+      "cell_type_ontology_term_id",
+      "author_cell_type",
+      "cell_state",
+      "disease_ontology_term_id",
+      "sex_ontology_term_id",
+      "nCount_RNA",
+      "nFeature_RNA",
+      "percent_mito",
+      "all20Us_cell_type",
+      "our5_major_cell_type",
+      "all20Us_major_cell_type",
+      "our5_cell_type",
+      "cell_type",
+      "assay",
+      "disease",
+      "sex",
+      "tissue",
+      "self_reported_ethnicity",
+      "development_stage",
+      "observation_joinid"
+    ],
+    "var_columns": [
+      "feature_is_filtered",
+      "feature_name",
+      "feature_reference",
+      "feature_biotype",
+      "feature_length",
+      "feature_type"
+    ],
+    "has_raw": true,
+    "raw_sample_integer": true,
+    "raw_sample_max": 2860.0,
+    "author_label_columns": [
+      "mapped_reference_annotation",
+      "author_cell_type"
+    ],
+    "donor_id": {
+      "D2": 13910,
+      "D4": 13008,
+      "D1": 11410,
+      "D3": 10854,
+      "D5": 1810
+    },
+    "tissue": {
+      "myometrium": 32685,
+      "endometrium": 18307
+    },
+    "assay": {
+      "10x 3' v3": 50992
+    },
+    "suspension_type": {
+      "cell": 50992
+    },
+    "disease": {
+      "normal": 50992
+    },
+    "cell_type": {
+      "perivascular cell": 16228,
+      "decidual cell": 7706,
+      "endothelial cell of venule": 6061,
+      "natural killer cell": 2861,
+      "epithelial cell": 2298,
+      "macrophage": 2187,
+      "glandular secretory epithelial cell": 1750,
+      "uterine smooth muscle cell": 1227,
+      "ciliated epithelial cell": 1127,
+      "capillary endothelial cell": 1029,
+      "luminal endometrial multiciliated epithelial cell": 990,
+      "CD8-positive, alpha-beta memory T cell": 893,
+      "endothelial cell of uterus": 737,
+      "mast cell": 691,
+      "endothelial cell of artery": 628,
+      "stromal cell": 616,
+      "CD4-positive, alpha-beta memory T cell": 593,
+      "fibroblast": 570,
+      "endothelial cell of lymphatic vessel": 491,
+      "innate lymphoid cell": 417,
+      "fibro/adipogenic progenitor cell": 402,
+      "myoepithelial cell": 290,
+      "circulating fibrocyte": 252,
+      "hematopoietic precursor cell": 236,
+      "stromal cell of endometrium": 155,
+      "leukocyte": 144,
+      "memory T cell": 136,
+      "blood vessel endothelial cell": 108,
+      "regulatory T cell": 85,
+      "B cell": 84
+    },
+    "development_stage": {
+      "31-year-old stage": 26918,
+      "28-year-old stage": 13220,
+      "32-year-old stage": 10854
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "status": "PREPARED_TARGET_LABEL_FREE",
+  "target_labels_written": false,
+  "validation_donors": [
+    "A13",
+    "E1",
+    "SAMN15049048"
+  ],
+  "training_donors": [
+    "A30",
+    "E2",
+    "E3",
+    "SAMN15049042",
+    "SAMN15049043",
+    "SAMN15049044",
+    "SAMN15049045",
+    "SAMN15049046",
+    "SAMN15049047",
+    "SAMN15049049",
+    "SAMN15049050",
+    "SAMN15049051"
+  ],
+  "target_donors": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5"
+  ],
+  "n_train": 22871,
+  "n_validation": 44045,
+  "n_target": 50992,
+  "n_source_excluded": 2923,
+  "train_class_counts": {
+    "uterine_smooth_muscle": 4000,
+    "perivascular": 4000,
+    "endothelial": 4000,
+    "stromal_fibroblast": 4000,
+    "epithelial": 4000,
+    "ciliated": 1399,
+    "lymphoid": 1132,
+    "myeloid": 340
+  },
+  "validation_class_counts": {
+    "stromal_fibroblast": 19442,
+    "epithelial": 14552,
+    "endothelial": 3407,
+    "perivascular": 2648,
+    "ciliated": 1790,
+    "lymphoid": 1179,
+    "uterine_smooth_muscle": 606,
+    "myeloid": 421
+  },
+  "candidate_genes": 21016,
+  "hvgs": 3000,
+  "inputs": {
+    "source": "85500c23bbd1cd1a12d0a22b189e5cda741e914dda4c0b760e0efc1b573b2a60",
+    "target": "d401807a462ea5f98f41b5af6d828bde23e9440a2f70df3aae03d9d784125d11",
+    "vocab": "acca93d114ca62c3f0f50debbd23e8c87f0714f4737764454f6b2b13f2e8580f"
+  },
+  "outputs": {
+    "target.h5ad": "447ac819b34bd1b779fa27a86e425b951c73876aedb1383f6bfbd059bf463361",
+    "train.h5ad": "701f4dae4f6b7fbea371f52592e468f275c29860a83f741926e5aa43ec0214e8",
+    "validation.h5ad": "38a1ce2a6ed649dc89cb72d0433b4fdc285036620536d4f7a87116a4f3ba76e8"
+  }
+}

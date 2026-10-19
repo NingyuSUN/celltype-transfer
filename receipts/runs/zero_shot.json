@@ -1,0 +1,40 @@
+{
+  "family": "zero_shot_refit",
+  "seed": null,
+  "smoke": {
+    "epochs": null,
+    "limit_cells": null
+  },
+  "engineering_smoke": false,
+  "python": "3.11.16",
+  "target_labels_loaded": false,
+  "info": {
+    "candidates": [
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0,
+      100.0,
+      1000.0,
+      10000.0
+    ],
+    "validation_macro_f1": [
+      0.4809819710819816,
+      0.5795785808649221,
+      0.8702890670350686,
+      0.9298002601206279,
+      0.9413587780158512,
+      0.945010722775091,
+      0.9418792285398523,
+      0.9411449566942213
+    ],
+    "selected": 100.0,
+    "embeddings_sha256": "d3eab6fd39586b2e9287f06a54d295524015ed6c013a0589a9ce79b2b1acb370"
+  },
+  "seconds": 41.895270280999966,
+  "methods": [
+    "B3_scgpt_zero_shot"
+  ],
+  "n_target": 50992
+}

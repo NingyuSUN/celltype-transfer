@@ -1,92 +1,91 @@
-# Cross-study cell-type transfer in the human uterus: fine-tuned scGPT versus simple baselines
+<p align="center">
+  <img src="docs/assets/hero-overview.svg" width="100%" alt="Cross-study cell-type transfer in the human uterus. Endometrium macro F1 was 0.870 for kNN, 0.854 for fine-tuned scGPT and 0.850 for logistic regression." />
+</p>
 
-**Does fine-tuning a single-cell foundation model annotate an independent study better than simple models trained on the same cells?** Here, no reliable gain was found. Fine-tuned scGPT (whole-human checkpoint, three seeds, run on Kaggle T4 GPUs) matched logistic regression and was slightly below a k-nearest-neighbour classifier on PCA.
+<p align="center">
+  <a href="configs/protocol_v1.yaml">
+    <img alt="Prespecified protocol" src="https://img.shields.io/badge/protocol-prespecified-197A56?style=flat-square&amp;labelColor=03522D" /></a>
+  <a href="receipts/kaggle_ct2.json">
+    <img alt="Kaggle T4 fine-tuning" src="https://img.shields.io/badge/Kaggle-T4-197A56?style=flat-square&amp;labelColor=03522D" /></a>
+  <a href="locks/scgpt-cpu.txt">
+    <img alt="Python 3.11" src="https://img.shields.io/badge/Python-3.11-197A56?style=flat-square&amp;labelColor=03522D" /></a>
+  <a href="LICENSE">
+    <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-197A56?style=flat-square&amp;labelColor=03522D" /></a>
+</p>
 
-Train: Garcia-Alonso et al. 2021 (15 donors) · Test: PNAS 2024, five newly profiled donors · 8 harmonized cell classes · predictions sealed before target labels were read
+This prespecified cross-study benchmark trained scGPT and simple classifiers on the
+same human uterus cells and sealed their predictions before scoring new donors.
+On endometrium, **k-nearest neighbours (kNN) on 50 principal components** had the highest
+macro F1 at **0.870**, followed by fine-tuned scGPT at 0.854 and logistic regression at 0.850.
 
-## Result
+## Key Findings
 
-Primary endpoint: macro F1 over the eight classes on target-study **endometrium** cells (17,750 cells, 4 donors with endometrium). Secondary: all target cells, adding myometrium (49,668 cells, 5 donors).
+The primary endpoint gives equal weight to eight harmonized cell classes across
+**17,750 endometrial cells from four target donors**. The secondary analysis adds
+myometrium, bringing the total to **49,668 cells from five donors**.
 
-| Method | Endometrium macro F1 | Balanced accuracy | All tissues macro F1 |
+| Method | Endometrium macro F1 | Endometrium balanced accuracy | All tissues macro F1 |
 |---|---:|---:|---:|
+| kNN on 50 principal components | **0.870** | **0.892** | **0.867** |
+| Fine-tuned scGPT, three-seed probability average | 0.854 | 0.888 | 0.858 |
+| Logistic regression | 0.850 | 0.888 | 0.859 |
+| Frozen scGPT embeddings + logistic regression | 0.846 | 0.888 | 0.861 |
 | Majority class | 0.053 | 0.125 | 0.039 |
-| Logistic regression (B1) | 0.850 | 0.888 | 0.859 |
-| kNN on 50 PCs (B2) | **0.870** | **0.892** | **0.867** |
-| scGPT zero-shot embedding + logistic regression (B3) | 0.846 | 0.888 | 0.861 |
-| scGPT fine-tuned, 3-seed mean (M1) | 0.854 | 0.888 | 0.858 |
 
-Paired donor-bootstrap differences in macro F1 (2,000 draws; positive favours the first method):
+The paired endometrium difference for fine-tuned scGPT versus logistic regression
+was **+0.004 [−0.002, +0.032]** in macro F1. Its difference from kNN was
+**−0.016 [−0.021, +0.008]**. Both 95% donor-bootstrap intervals cross zero.
+Across both tissues the interval favoured kNN (−0.009 [−0.014, −0.002] for scGPT
+minus kNN). [Scores](reports/v1/summary.tsv) · [Paired contrasts](reports/v1/contrasts.tsv)
 
-| Comparison | Endometrium | All tissues |
-|---|---|---|
-| M1 − B1 | +0.004 [−0.002, +0.032] | −0.001 [−0.004, +0.032] |
-| M1 − B3 | +0.008 [−0.005, +0.027] | −0.003 [−0.009, +0.000] |
-| B3 − B1 | −0.004 [−0.012, +0.031] | +0.001 [−0.003, +0.042] |
-| M1 − B2 | −0.016 [−0.021, +0.008] | −0.009 [−0.014, −0.002] |
+## 30-Second Quickstart
 
-The prespecified superiority rule (lower bound above zero) is not met for fine-tuned scGPT against any baseline. Against kNN the all-tissue interval lies below zero. With four or five donors the intervals are coarse and asymmetric; they describe these donors, not a population of studies.
+Open the [per-donor scores](reports/v1/per_donor.tsv) to inspect individual donors
+without installing anything. For the local synthetic smoke test, use Python 3.11
+and uv from the repository root.
 
-## Where the errors are
+```bash
+uv venv -q --python 3.11 .venv
+source .venv/bin/activate
+uv pip install -q -r locks/scgpt-cpu.txt --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+uv pip install -q --no-deps scgpt==0.2.4
+pytest
+```
 
-All methods make the same mistakes, which points to differences between the two studies' annotations and biology rather than to model capacity:
+The test prepares label-free target inputs and runs the simple baselines.
+Set `SCGPT_MODEL_DIR` to the official whole-human checkpoint directory before running
+`pytest` to include scGPT, prediction sealing and evaluation. The preparation kernel
+downloads and hash-checks the checkpoint. [Checkpoint setup](kaggle/k1_prepare.py)
 
-| Error (endometrium) | LR | scGPT fine-tuned |
-|---|---:|---:|
-| myeloid predicted as lymphoid | 339 / 1,739 | 327 / 1,739 |
-| epithelial predicted as ciliated | 293 / 4,171 | 270 / 4,171 |
-| stromal/fibroblast predicted as perivascular | 387 / 4,790 | 290 / 4,790 |
+For the public-data run, the Kaggle kernels execute in order `ct1`, `ct2`, `ct2b`,
+then `ct3`. The CPU refit uses the embeddings saved by the GPU run. [Kernel launcher](kaggle/push.py)
 
-Uterine smooth muscle is the weakest class for every method (F1 0.51–0.61). It has only 109 endometrial cells in the target study and is mostly myometrial. Fine-tuning gave the best perivascular F1 (0.79); kNN was best or tied in six of eight classes. Per-class, per-donor and confusion tables are in [reports/v1](reports/v1).
+## Benchmark Design
 
-## Design
+- **Study split.** Garcia-Alonso 2021 supplies 15 source donors. The PNAS 2024 target
+  file contains five newly profiled donors. The protocol excludes an integrated file
+  containing source donors.
+- **Shared training data.** Every method sees the same 22,871 cells from 12 training
+  donors. Three other source donors determine model settings and checkpoint selection.
+  Training cells determine the 3,000 highly variable genes.
+- **Fine-tuning.** The whole-human scGPT checkpoint was fine-tuned on Kaggle T4 GPUs.
+  Each of three seeds retained the epoch with the best validation macro F1. Their
+  per-cell class probabilities were averaged before scoring.
+- **Label handling.** A metadata audit reconciled study-specific author labels.
+  The evaluator verified the prediction and target-file hashes before deriving target
+  labels for scoring. Paired bootstrap draws resampled donors with all their cells.
 
-The machine-readable protocol is [protocol_v1.yaml](configs/protocol_v1.yaml).
+In the primary cohort, logistic regression labelled 339 of 1,739 myeloid cells as
+lymphoid. Fine-tuned scGPT made the same error in 327. [Logistic regression errors](reports/v1/confusion_endometrium_B1_logistic_regression.tsv) · [scGPT errors](reports/v1/confusion_endometrium_M1_scgpt_finetune.tsv)
 
-- **Data.** Source: CELLxGENE dataset `9ddea8d9…` (Garcia-Alonso 2021, endometrium, 100,307 cells, 15 donors). Target: `8f3e7fcf…` (PNAS 2024, five new donors, 50,992 cells, endometrium and myometrium). Both files are SHA256-pinned. The PNAS 20-donor integrated dataset contains source donors A13, A30 and E1–E3 and is excluded; source and target donor IDs are checked to be disjoint.
-- **Labels.** A metadata-only audit ([reports/m0_metadata_audit](reports/m0_metadata_audit)) showed inconsistent CELLxGENE ontology terms across the studies (for example, endometrial stroma curated as *stromal cell of ovary*, and target "Lumenal" epithelium as *multiciliated*). Author labels are therefore mapped to eight coarse classes in [label_map.tsv](configs/label_map.tsv), with a rationale per row. Unmapped labels are errors; ambiguous labels without a source counterpart are excluded and counted.
-- **Splits.** Three source donors chosen by seed (A13, E1, SAMN15049048; 44,045 cells) are the validation set for every hyperparameter, epoch and candidate choice. Training uses at most 4,000 cells per class from the remaining 12 donors (22,871 cells), the same cells for every method.
-- **Features.** Genes present in both studies and in the scGPT vocabulary (21,016); 3,000 HVGs selected on training cells only.
-- **Leakage boundary.** Target inputs are written without labels. Every method writes target probabilities, which are sealed by SHA256. Only then does the evaluation kernel re-download the target file, verify its hash, and derive labels.
+## Documentation & Artifacts
 
-### Methods
-
-- **B1** multinomial L2 logistic regression on scaled log-CP10k HVGs; **B2** kNN on 50 training-fitted PCs; **M0** majority class.
-- **B3** scGPT whole-human CLS embeddings from the official `get_batch_cell_embeddings`, frozen, with logistic regression.
-- **M1** scGPT whole-human fine-tuned with the CLS objective, following the official annotation tutorial (binned input with 51 bins, Adam with lr 1e-4, AMP, dropout 0.2, StepLR 0.9, 10 epochs). Deviations made for a 16 GB T4: 1,201-token inputs, which equals the checkpoint's pretraining length; batches of 16 with 2 accumulation steps; PyTorch attention instead of flash-attn. The epoch with the best validation macro F1 is kept (epochs 8, 10, 8). Final predictions average the three seeds' probabilities.
-
-Validation macro F1 (source donors): B1 0.951, B2 0.947, B3 0.945, M1 0.948–0.949 per seed. The drop to about 0.85 on the target study is the cross-study gap.
-
-### Amendments (validation information only, before target labels were read)
-
-| ID | Change | Reason |
-|---|---|---|
-| A1 | B1/B3 C grid widened from 0.01–1 to 0.001–100 | B1 chose the lower bound, B3 the upper bound |
-| A2 | B3 C grid widened to 10⁴; classifier refitted on the saved frozen embeddings | B3 again chose the upper bound; C = 100 is now interior |
-
-## Limitations
-
-This tests one tissue, two studies, eight coarse classes, one foundation model, and one fine-tuning recipe constrained to a T4. It says nothing about rare or novel cell types, finer annotation levels, other foundation models (Geneformer, scFoundation, UCE) or larger fine-tuning budgets. The coarse label map is itself a modelling choice, and part of the residual error is plausibly annotation disagreement between studies. Donor-level uncertainty rests on four or five donors.
-
-## Reproduce
-
-Everything ran on Kaggle; receipts with GPU, driver, package versions, wall time and hashes are in [receipts](receipts).
-
-| Kernel | Hardware | Wall time | Work |
-|---|---|---|---|
-| [k1_prepare.py](kaggle/k1_prepare.py) | CPU | ~25 min | downloads, tests, preparation, B1/B2 |
-| [k2_scgpt.py](kaggle/k2_scgpt.py) | T4 ×2 | ~2.5 h | B3 embeddings, M1 three seeds, seal |
-| [k2b_refit.py](kaggle/k2b_refit.py) | CPU | ~5 min | amendment A2 refit, reseal |
-| [k3_evaluate.py](kaggle/k3_evaluate.py) | CPU | ~2 h | target labels, metrics, donor bootstrap (2,000 draws × 8 comparisons) |
-
-`python kaggle/push.py code` uploads the code as a private dataset; `python kaggle/push.py kernel ct1` (then ct2, ct2b, ct3) runs each step. Environments are pinned in [locks](locks) (torch 2.1.2, torchtext 0.16.2, scgpt 0.2.4 installed without dependencies). Locally, `pytest` runs the label, split and end-to-end pipeline tests on synthetic CELLxGENE-shaped data; set `SCGPT_MODEL_DIR` to include the scGPT steps on CPU.
-
-## Sources
-
-- Garcia-Alonso L. et al. Mapping the temporal and spatial dynamics of the human endometrium in vivo and in vitro. *Nat Genet* 53, 1698–1711 (2021). CELLxGENE collection 32f2fd23-ec74-486f-9544-e5b2f41725f5.
-- Cellular heterogeneity and dynamics of the human uterus in healthy premenopausal women. *PNAS* (2024). CELLxGENE collection ab6823e0-506e-461b-b1f9-d30e69a01687.
-- Cui H. et al. scGPT: toward building a foundation model for single-cell multi-omics using generative AI. *Nat Methods* 21, 1470–1480 (2024). Code and checkpoints: [bowang-lab/scGPT](https://github.com/bowang-lab/scGPT).
-
-## License
-
-Code and documentation: [MIT](LICENSE), copyright 2026 Ningyu Sun. The CELLxGENE datasets, the scGPT checkpoint and third-party packages keep their own terms and are not redistributed here.
+| Inspect | Evidence |
+|---|---|
+| Study design and public data | [Protocol, CELLxGENE file URLs and SHA256 hashes](configs/protocol_v1.yaml) |
+| Label harmonization | [Metadata audit](reports/m0_metadata_audit) · [Author label map with rationales](configs/label_map.tsv) |
+| Splits and predictions | [Donor and feature counts](receipts/prepare_receipt.json) · [Prediction seal](receipts/prediction_seal.json) |
+| Evaluation | [Class and method scores](reports/v1/summary.tsv) · [Counts and exclusions](reports/v1/summary.json) · [Donor-bootstrap intervals](reports/v1/contrasts.tsv) |
+| Kaggle workflow | [Prepare](kaggle/k1_prepare.py) · [Fine-tune](kaggle/k2_scgpt.py) · [Refit on frozen embeddings](kaggle/k2b_refit.py) · [Evaluate](kaggle/k3_evaluate.py) |
+| Runtime and licensing | [Run receipts](receipts) · [Pinned environments](locks) · [MIT code license](LICENSE) |
+| Interpretation | [Limitations, label exclusions and protocol amendments](docs/LIMITATIONS.md) |

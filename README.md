@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/hero-overview.svg" width="100%" alt="Cross-study cell-type transfer in the human uterus. Endometrium macro F1 was 0.870 for kNN, 0.854 for fine-tuned scGPT and 0.850 for logistic regression." />
+  <img src="docs/assets/hero-overview.svg" width="100%" alt="Cross-study cell-type annotation in the human uterus. On four unseen endometrium donors, kNN on 50 PCs had the highest macro F1 at 0.870, followed by fine-tuned scGPT at 0.854 and logistic regression at 0.850." />
 </p>
 
 <p align="center">

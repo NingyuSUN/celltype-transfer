@@ -18,7 +18,7 @@
       <circle cx="225" cy="36.5" r="3"/><circle cx="250" cy="39" r="3.2"/><circle cx="236.5" cy="56.5" r="2.8"/>
     </g>
     <text x="27" y="47" font-size="11" fill="#A8F0B8" font-weight="700" letter-spacing="1.1">SINGLE-CELL ANNOTATION</text>
-    <text x="26" y="112" font-size="28" fill="#FFFFFF" font-weight="700">Cell-type transfer</text>
+    <text x="26" y="112" font-size="25" fill="#FFFFFF" font-weight="700">Cell-type transfer</text>
     <text x="27" y="157" font-size="16" fill="#FFFFFF">Human uterus</text>
     <text x="27" y="181" font-size="16" fill="#FFFFFF">Endometrium and myometrium</text>
     <path d="M27 207 H273 M27 251 H273 M27 295 H273" fill="none" stroke="#29BA74" stroke-width="1"/>
@@ -32,8 +32,8 @@
   </g>
   <g>
     <text x="336" y="35" font-size="11" fill="#7A8086" font-weight="700" letter-spacing="1.2">HUMAN UTERUS  /  CROSS-STUDY EVALUATION</text>
-    <text x="335" y="71" font-size="26" fill="#03522D" font-weight="700">Transfer cell labels across studies</text>
-    <text x="336" y="99" font-size="14" fill="#575757">A prespecified test of fine-tuned scGPT and simple classifiers on eight cell classes in new donors.</text>
+    <text x="336" y="71" font-size="24" fill="#03522D" font-weight="700" letter-spacing="-0.85">Simple 50-PC kNN beats fine-tuned scGPT across uterus studies</text>
+    <text x="336" y="99" font-size="14" fill="#575757">Preregistered cross-study cell-type annotation on 8 classes in unseen human donors.</text>
   </g>
   <g aria-label="Evaluation workflow">
     <path d="M465 149 h128" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
@@ -71,12 +71,12 @@
     <g>
       <text x="360" y="298" font-size="38" fill="#03522D" font-weight="700">0.870</text>
       <text x="360" y="326" font-size="15" fill="#212427" font-weight="700">kNN on 50 PCs</text>
-      <text x="360" y="346" font-size="13" fill="#575757">Endometrium macro F1</text>
+      <text x="360" y="346" font-size="13" fill="#575757">Endometrium macro F1 · 4 donors</text>
     </g>
     <g>
       <text x="640" y="298" font-size="38" fill="#197A56" font-weight="700">0.854</text>
       <text x="640" y="326" font-size="15" fill="#212427" font-weight="700">Fine-tuned scGPT</text>
-      <text x="640" y="346" font-size="13" fill="#575757">Endometrium macro F1</text>
+      <text x="640" y="346" font-size="13" fill="#575757">Gap vs kNN · 95% CI [-0.021, +0.008]</text>
     </g>
     <g>
       <text x="920" y="298" font-size="38" fill="#197A56" font-weight="700">0.850</text>

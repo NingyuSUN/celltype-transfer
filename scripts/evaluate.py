@@ -1,8 +1,8 @@
 """Derive target labels from the hash-verified source file and score sealed predictions."""
-from pathlib import Path
 import argparse
 import hashlib
 import json
+from pathlib import Path
 
 import anndata
 import numpy as np
@@ -52,22 +52,30 @@ def main():
     for subset, in_subset in [('endometrium', tissue == 'endometrium'), ('all_tissues', np.ones(len(tissue), bool))]:
         mask = in_subset & (labels != '')
         y = labels[mask]
-        result[subset] = dict(n_cells=int(mask.sum()), n_excluded_unmapped=int((in_subset & (labels == '')).sum()),
-                              class_counts=pd.Series(y).value_counts().to_dict())
+        result[subset] = {
+            'n_cells': int(mask.sum()),
+            'n_excluded_unmapped': int((in_subset & (labels == '')).sum()),
+            'class_counts': pd.Series(y).value_counts().to_dict(),
+        }
         for method, pred in predictions.items():
             s = summary(y, pred[mask])
-            rows.append(dict(subset=subset, method=method, **{k: v for k, v in s.items() if k != 'per_class_f1'},
-                             **{f'f1_{c}': f for c, f in s['per_class_f1'].items()}))
+            rows.append({'subset': subset, 'method': method, **{k: v for k, v in s.items() if k != 'per_class_f1'},
+                         **{f'f1_{c}': f for c, f in s['per_class_f1'].items()}})
             for d in sorted(set(donors[mask])):
                 m = mask & (donors == d)
-                per_donor.append(dict(subset=subset, method=method, donor=d, n_cells=int(m.sum()),
-                                      macro_f1=macro_f1(labels[m], pred[m])))
+                per_donor.append({
+                    'subset': subset,
+                    'method': method,
+                    'donor': d,
+                    'n_cells': int(m.sum()),
+                    'macro_f1': macro_f1(labels[m], pred[m]),
+                })
             if method in ('M1_scgpt_finetune', 'B1_logistic_regression', 'B3_scgpt_zero_shot'):
                 matrix = confusion_matrix(y, pred[mask], labels=data.CLASSES)
                 pd.DataFrame(matrix, index=data.CLASSES, columns=data.CLASSES).to_csv(out/f'confusion_{subset}_{method}.tsv', sep='\t')
         for a, b in COMPARISONS:
             boot = donor_bootstrap(y, predictions[a][mask], predictions[b][mask], donors[mask])
-            contrasts.append(dict(subset=subset, candidate=a, baseline=b, **boot))
+            contrasts.append({'subset': subset, 'candidate': a, 'baseline': b, **boot})
     pd.DataFrame(rows).to_csv(out/'summary.tsv', sep='\t', index=False)
     pd.DataFrame(per_donor).to_csv(out/'per_donor.tsv', sep='\t', index=False)
     pd.DataFrame(contrasts).to_csv(out/'contrasts.tsv', sep='\t', index=False)

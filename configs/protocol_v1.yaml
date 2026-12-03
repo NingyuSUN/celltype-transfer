@@ -100,6 +100,34 @@ amendments:
     reason: after A1 the selected C was again the upper boundary (100); validation macro F1 still rose (0.930, 0.941, 0.944 for C 1, 10, 100); embeddings are L2-normalized, so weak regularization is plausible
     information_used: source validation-donor macro F1 only; target labels never loaded
     procedure: the classifier is refitted on the frozen embeddings saved by the CT2 run (no new scGPT forward pass), then all predictions are resealed
+  A3_2026-12-03_post_results_audit_and_software_hardening:
+    scope: post-publication code hardening and documentation clarifications; no v1 model refit or re-evaluation
+    v1_artifact_provenance: >-
+      Committed v1 artifacts (receipts/prepare_receipt.json with n_target=50992,
+      receipts/prediction_seal.json, receipts/runs/*, and reports/v1/*) come from the
+      frozen October 2026 Kaggle execution prior to the prospective code guards below
+      (including the original stateful-RNG validation Collator during M1 epoch selection
+      and prepare.py prior to n_zero_*_filtered tracking).
+    audit_clarifications_on_v1_execution:
+      normalization_denominator: >-
+        In the v1 code and runs, HVG selection and B1/B2 compute log1p(count / obs.library * 1e4)
+        using full-transcriptome library size (obs.library), whereas scGPT methods (B3 via
+        get_batch_cell_embeddings and M1 via Preprocessor) apply normalize_total=1e4 over
+        the 3000-HVG count matrix (M1's per-cell 51-bin quantile binning is invariant to any
+        positive per-cell scale factor; B3 uses continuous HVG-subset CP10k).
+      additional_reported_contrast: >-
+        scripts/evaluate.py and reports/v1/contrasts.tsv additionally report M1_minus_B2
+        alongside the three prespecified contrasts (M1_minus_B1, M1_minus_B3, B3_minus_B1).
+      b2_grid_boundary: >-
+        On validation donors, B2_knn_pca selected the lower boundary k=5 of its prespecified
+        grid [5, 15, 50] (validation macro F1 0.9466 vs 0.9376 at k=15 and 0.9266 at k=50)
+        without extending the grid to k < 5.
+    prospective_software_hardening: >-
+      For prospective runs on arbitrary inputs, scripts/prepare.py and scgpt_models.binned()
+      now filter/guard positive full-transcriptome library and positive 3000-HVG row sums across
+      all splits (recording obs.hvg_library and n_zero_*_filtered), scgpt_models.Collator defaults
+      to deterministic per-cell (seed, cell_index) subsampling on validation/target, and
+      predict_proba guards n=0 cells.
 compute:
   platform: Kaggle notebooks, NVIDIA T4
   record: gpu, driver, cuda, torch, package versions, wall time, input and output SHA256

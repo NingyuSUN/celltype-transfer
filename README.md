@@ -58,7 +58,10 @@ Set `SCGPT_MODEL_DIR` to the official whole-human checkpoint directory before ru
 downloads and hash-checks the checkpoint. [Checkpoint setup](kaggle/k1_prepare.py)
 
 For the public-data run, the Kaggle kernels execute in order `ct1`, `ct2`, `ct2b`,
-then `ct3`. The CPU refit uses the embeddings saved by the GPU run. [Kernel launcher](kaggle/push.py)
+then `ct3` (CT1's preparation and simple-baseline records are committed in
+`receipts/prepare_receipt.json` and `receipts/runs/simple.json`, alongside kernel
+receipts `receipts/kaggle_ct2.json`, `kaggle_ct2b.json`, and `kaggle_ct3.json`).
+The CPU refit uses the embeddings saved by the GPU run. [Kernel launcher](kaggle/push.py)
 
 ## Benchmark Design
 

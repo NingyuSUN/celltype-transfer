@@ -5,11 +5,12 @@
   run_methods.py finetune    --prepared P --model-dir M --seed S --output-root O   (M1)
   run_methods.py zero_shot_refit --prepared P --embeddings E --output-root O   (B3 classifier only, amendment A2)
 """
-from pathlib import Path
 import argparse
+import hashlib
 import json
 import platform
 import time
+from pathlib import Path
 
 import anndata
 import numpy as np
@@ -47,9 +48,14 @@ def main():
     methods = protocol['methods']
     out = args.output_root/'predictions'
     out.mkdir(parents=True, exist_ok=True)
-    record = dict(family=args.family, seed=args.seed, smoke=dict(epochs=args.epochs, limit_cells=args.limit_cells),
-                  engineering_smoke=bool(args.epochs or args.limit_cells), python=platform.python_version(),
-                  target_labels_loaded=False)
+    record = {
+        'family': args.family,
+        'seed': args.seed,
+        'smoke': {'epochs': args.epochs, 'limit_cells': args.limit_cells},
+        'engineering_smoke': bool(args.epochs or args.limit_cells),
+        'python': platform.python_version(),
+        'target_labels_loaded': False,
+    }
     if args.family == 'simple':
         from celltransfer.baselines import run_simple
         probs, info = run_simple(train, val, target, lr_candidates=methods['B1_logistic_regression']['C_candidates'],
@@ -57,7 +63,6 @@ def main():
         name = 'simple'
     elif args.family == 'zero_shot_refit':
         # Amendment A2: refit the B3 classifier on the frozen embeddings saved by the zero_shot run.
-        import hashlib
         from celltransfer.baselines import run_embedding_classifier
         with np.load(args.embeddings, allow_pickle=False) as z:
             e_train, e_val, e_target = z['train'], z['validation'], z['target']
@@ -69,6 +74,7 @@ def main():
         probs, name = {'B3_scgpt_zero_shot': p}, 'zero_shot'
     else:
         import torch
+
         from celltransfer import scgpt_models as sm
         vocab = sm.load_vocab(args.model_dir)
         record.update(torch=torch.__version__, cuda=torch.version.cuda,
@@ -90,14 +96,19 @@ def main():
             index = {c: i for i, c in enumerate(CLASSES)}
             ids = np.asarray(train.var.id_in_vocab)
             v_train, v_val, v_target = (sm.binned(a) for a in (train, val, target))
-            val_collator = sm.Collator(v_val, ids, vocab, cfg['pad_value'], seed=args.seed+1000)
-            validate = lambda m: macro_f1(y_val, np.asarray(CLASSES)[
-                sm.predict_proba(m, val_collator, len(y_val), args.device).argmax(1)])
+            val_collator = sm.Collator(v_val, ids, vocab, cfg['pad_value'], seed=args.seed+1000, deterministic=True)
+
+            def validate(m):
+                if len(y_val) == 0:
+                    return 0.0
+                preds = np.asarray(CLASSES)[sm.predict_proba(m, val_collator, len(y_val), args.device).argmax(1)]
+                return macro_f1(y_val, preds)
+
             settings = methods['M1_scgpt_finetune']['settings']
             info = sm.finetune(model, v_train, [index[c] for c in y_train], ids, vocab, cfg, device=args.device,
                                seed=args.seed, epochs=args.epochs or settings['epochs'], lr=settings['lr'],
                                validate=validate)
-            target_collator = sm.Collator(v_target, ids, vocab, cfg['pad_value'], seed=args.seed+2000)
+            target_collator = sm.Collator(v_target, ids, vocab, cfg['pad_value'], seed=args.seed+2000, deterministic=True)
             probs = {'M1_scgpt_finetune': sm.predict_proba(model, target_collator, target.n_obs, args.device)}
             name = f'finetune_s{args.seed}'
     np.savez_compressed(out/f'{name}.npz', cell_id=target.obs_names.to_numpy().astype(str), classes=np.asarray(CLASSES),

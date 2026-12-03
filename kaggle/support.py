@@ -16,7 +16,7 @@ INDEXES = {'cpu': 'https://download.pytorch.org/whl/cpu', 'cu121': 'https://down
 
 def run(command, *, log=None, env=None, cwd=CODE):
     """Run a command, tee output to a log under /kaggle/working/logs, fail loudly."""
-    started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    started = datetime.datetime.now(datetime.UTC).isoformat()
     print('$', ' '.join(map(str, command)), flush=True)
     merged = {**os.environ, **(env or {})}
     with subprocess.Popen(list(map(str, command)), cwd=cwd, env=merged, stdout=subprocess.PIPE,
@@ -55,16 +55,16 @@ def python_env():
 def write_receipt(name, payload):
     path = WORKING/'receipts'/f'{name}.json'
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = dict(payload, written_utc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    payload = dict(payload, written_utc=datetime.datetime.now(datetime.UTC).isoformat())
     path.write_text(json.dumps(payload, indent=2, default=str)+'\n')
 
 
 def system_info():
-    info = dict(python=sys.version, cpu_count=os.cpu_count())
+    info = {'python': sys.version, 'cpu_count': os.cpu_count()}
     for key, command in [('gpu', ['nvidia-smi', '--query-gpu=name,driver_version,memory.total', '--format=csv,noheader']),
                          ('disk_tmp', ['df', '-h', '/tmp']), ('memory', ['free', '-g'])]:
         try:
-            info[key] = subprocess.run(command, capture_output=True, text=True, timeout=30).stdout.strip()
+            info[key] = subprocess.run(command, check=False, capture_output=True, text=True, timeout=30).stdout.strip()
         except (OSError, subprocess.SubprocessError) as error:
             info[key] = f'unavailable: {error}'
     return info

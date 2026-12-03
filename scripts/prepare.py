@@ -1,8 +1,8 @@
 """Prepare training, validation and (label-free) target inputs for every method."""
-from pathlib import Path
 import argparse
 import hashlib
 import json
+from pathlib import Path
 
 import anndata
 import numpy as np
@@ -63,35 +63,81 @@ def main():
 
     val_donors = data.validation_donors(source.obs.donor_id.astype(str), n=protocol['splits']['n_validation_donors'], seed=seed)
     mapped = s_classes != ''
+    valid_s = mapped & (s_library > 0)
     in_val = source.obs.donor_id.astype(str).isin(val_donors).to_numpy()
-    train_pool = np.flatnonzero(mapped & ~in_val)
+    train_pool = np.flatnonzero(valid_s & ~in_val)
+    if len(train_pool) == 0:
+        raise ValueError('no training cells with positive library size')
     train_cells = train_pool[data.capped_subsample(s_classes[train_pool], cap=protocol['training_cells']['per_class_cap'], seed=seed)]
-    val_cells = np.flatnonzero(mapped & in_val)
+    val_cells = np.flatnonzero(valid_s & in_val)
+    target_cells = np.flatnonzero(t_library > 0)
+    if len(train_cells) == 0 or len(val_cells) == 0 or len(target_cells) == 0:
+        raise ValueError('empty split after filtering non-positive library sizes')
+
     hvg_local = data.select_hvgs(s_counts[train_cells][:, s_index], s_library[train_cells], n_top=protocol['features']['n_hvg'])
     hvg_s = s_index[hvg_local]
     hvg_t = t_position.loc[s_genes[hvg_s]].to_numpy()
-    var = pd.DataFrame(dict(gene_id=s_genes[hvg_s], feature_name=symbols[hvg_s],
-                            id_in_vocab=[vocab[s] for s in symbols[hvg_s]]))
+    s_hvg_library = np.asarray(s_counts[:, hvg_s].sum(axis=1)).ravel()
+    t_hvg_library = np.asarray(t_counts[:, hvg_t].sum(axis=1)).ravel()
+    zero_hvg_filtered = {
+        'train': int((s_hvg_library[train_cells] <= 0).sum()),
+        'validation': int((s_hvg_library[val_cells] <= 0).sum()),
+        'target': int((t_hvg_library[target_cells] <= 0).sum()),
+    }
+    train_cells = train_cells[s_hvg_library[train_cells] > 0]
+    val_cells = val_cells[s_hvg_library[val_cells] > 0]
+    target_cells = target_cells[t_hvg_library[target_cells] > 0]
+    if len(train_cells) == 0 or len(val_cells) == 0 or len(target_cells) == 0:
+        raise ValueError('empty split after filtering cells with zero counts across selected HVGs')
+
+    var = pd.DataFrame({
+        'gene_id': s_genes[hvg_s],
+        'feature_name': symbols[hvg_s],
+        'id_in_vocab': [vocab[s] for s in symbols[hvg_s]],
+    })
     var.index = var.gene_id.to_numpy()
-    s_obs = pd.DataFrame(dict(cell_id=source.obs_names.to_numpy(), donor_id=source.obs.donor_id.astype(str).to_numpy(),
-                              tissue=source.obs.tissue.astype(str).to_numpy(), cell_class=s_classes,
-                              library=s_library))
-    t_obs = pd.DataFrame(dict(cell_id=target.obs_names.to_numpy(), donor_id=target.obs.donor_id.astype(str).to_numpy(),
-                              tissue=target.obs.tissue.astype(str).to_numpy(), library=t_library))
+    s_obs = pd.DataFrame({
+        'cell_id': source.obs_names.to_numpy(),
+        'donor_id': source.obs.donor_id.astype(str).to_numpy(),
+        'tissue': source.obs.tissue.astype(str).to_numpy(),
+        'cell_class': s_classes,
+        'library': s_library,
+        'hvg_library': s_hvg_library,
+    })
+    t_obs = pd.DataFrame({
+        'cell_id': target.obs_names.to_numpy(),
+        'donor_id': target.obs.donor_id.astype(str).to_numpy(),
+        'tissue': target.obs.tissue.astype(str).to_numpy(),
+        'library': t_library,
+        'hvg_library': t_hvg_library,
+    })
     for name, frame in [('train', subset(s_counts, hvg_s, train_cells, s_obs, var)),
                         ('validation', subset(s_counts, hvg_s, val_cells, s_obs, var)),
-                        ('target', subset(t_counts, hvg_t, np.arange(target.n_obs), t_obs, var))]:
+                        ('target', subset(t_counts, hvg_t, target_cells, t_obs, var))]:
         frame.obs.index = frame.obs.cell_id.to_numpy()
         frame.write_h5ad(out/f'{name}.h5ad')
-    receipt = dict(status='PREPARED_TARGET_LABEL_FREE', target_labels_written=False,
-                   validation_donors=val_donors, training_donors=sorted(donors_s-set(val_donors)),
-                   target_donors=sorted(donors_t), n_train=len(train_cells), n_validation=len(val_cells),
-                   n_target=int(target.n_obs), n_source_excluded=int((~mapped).sum()),
-                   train_class_counts=pd.Series(s_classes[train_cells]).value_counts().to_dict(),
-                   validation_class_counts=pd.Series(s_classes[val_cells]).value_counts().to_dict(),
-                   candidate_genes=int(common.sum()), hvgs=len(hvg_s),
-                   inputs={'source': sha256(args.source), 'target': sha256(args.target), 'vocab': sha256(args.vocab)},
-                   outputs={p.name: sha256(p) for p in sorted(out.glob('*.h5ad'))})
+    receipt = {
+        'status': 'PREPARED_TARGET_LABEL_FREE',
+        'target_labels_written': False,
+        'validation_donors': val_donors,
+        'training_donors': sorted(donors_s - set(val_donors)),
+        'target_donors': sorted(donors_t),
+        'n_train': len(train_cells),
+        'n_validation': len(val_cells),
+        'n_target': len(target_cells),
+        'n_source_excluded': int((~mapped).sum()),
+        'n_zero_library_filtered': {
+            'source': int((mapped & (s_library <= 0)).sum()),
+            'target': int((t_library <= 0).sum()),
+        },
+        'n_zero_hvg_filtered': zero_hvg_filtered,
+        'train_class_counts': pd.Series(s_classes[train_cells]).value_counts().to_dict(),
+        'validation_class_counts': pd.Series(s_classes[val_cells]).value_counts().to_dict(),
+        'candidate_genes': int(common.sum()),
+        'hvgs': len(hvg_s),
+        'inputs': {'source': sha256(args.source), 'target': sha256(args.target), 'vocab': sha256(args.vocab)},
+        'outputs': {p.name: sha256(p) for p in sorted(out.glob('*.h5ad'))},
+    }
     (out/'prepare_receipt.json').write_text(json.dumps(receipt, indent=2)+'\n')
     print(json.dumps({k: receipt[k] for k in ['validation_donors', 'n_train', 'n_validation', 'n_target', 'hvgs']}))
 

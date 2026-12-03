@@ -3,9 +3,9 @@
 Reads cell metadata and gene annotations; touches expression only to confirm
 that stored values are raw integer counts. Run before freezing the label map.
 """
-from pathlib import Path
 import argparse
 import json
+from pathlib import Path
 
 import anndata
 import numpy as np
@@ -21,16 +21,24 @@ def audit(path, label):
     author = [c for c in obs.columns if any(h.lower() in c.lower() for h in AUTHOR_HINTS) and c != 'cell_type']
     sample = adata.raw.X[:200] if adata.raw is not None else adata.X[:200]
     sample = sample.toarray() if hasattr(sample, 'toarray') else np.asarray(sample)
-    record = dict(label=label, n_cells=int(adata.n_obs), n_genes=int(adata.n_vars), obs_columns=list(obs.columns),
-                  var_columns=list(adata.var.columns), has_raw=adata.raw is not None,
-                  raw_sample_integer=bool(np.allclose(sample, np.round(sample))),
-                  raw_sample_max=float(sample.max()), author_label_columns=author)
+    record = {
+        'label': label,
+        'n_cells': int(adata.n_obs),
+        'n_genes': int(adata.n_vars),
+        'obs_columns': list(obs.columns),
+        'var_columns': list(adata.var.columns),
+        'has_raw': adata.raw is not None,
+        'raw_sample_integer': bool(np.allclose(sample, np.round(sample))),
+        'raw_sample_max': float(sample.max()) if sample.size else 0.0,
+        'author_label_columns': author,
+    }
     for column in ['donor_id', 'tissue', 'assay', 'suspension_type', 'disease', 'cell_type', 'development_stage']:
         if column in obs:
             record[column] = obs[column].astype(str).value_counts().to_dict()
     tables = {}
-    for column in author:
-        tables[column] = pd.crosstab(obs['cell_type'].astype(str), obs[column].astype(str))
+    if 'cell_type' in obs:
+        for column in author:
+            tables[column] = pd.crosstab(obs['cell_type'].astype(str), obs[column].astype(str))
     adata.file.close()
     return record, tables
 

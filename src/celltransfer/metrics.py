@@ -16,10 +16,14 @@ def macro_f1(y_true, y_pred):
 def summary(y_true, y_pred):
     present = [c for c in CLASSES if (np.asarray(y_true) == c).any()]
     per_class = f1_score(y_true, y_pred, labels=present, average=None, zero_division=0)
-    return dict(n_cells=len(y_true), macro_f1=macro_f1(y_true, y_pred),
-                balanced_accuracy=float(balanced_accuracy_score(y_true, y_pred)),
-                accuracy=float(np.mean(np.asarray(y_true) == np.asarray(y_pred))),
-                per_class_f1=dict(zip(present, map(float, per_class))), classes_scored=present)
+    return {
+        'n_cells': len(y_true),
+        'macro_f1': macro_f1(y_true, y_pred),
+        'balanced_accuracy': float(balanced_accuracy_score(y_true, y_pred)),
+        'accuracy': float(np.mean(np.asarray(y_true) == np.asarray(y_pred))),
+        'per_class_f1': dict(zip(present, map(float, per_class), strict=True)),
+        'classes_scored': present,
+    }
 
 
 def donor_bootstrap(y_true, pred_a, pred_b, donors, *, draws=2000, seed=2026):
@@ -33,6 +37,12 @@ def donor_bootstrap(y_true, pred_a, pred_b, donors, *, draws=2000, seed=2026):
         index = np.concatenate([np.flatnonzero(donors == d) for d in chosen])
         estimates.append(macro_f1(y_true[index], pred_a[index])-macro_f1(y_true[index], pred_b[index]))
     lower, upper = np.quantile(estimates, [0.025, 0.975])
-    return dict(point_estimate=macro_f1(y_true, pred_a)-macro_f1(y_true, pred_b), ci_lower=float(lower),
-                ci_upper=float(upper), n_donors=len(unique), draws=draws, seed=seed,
-                positive_favors='first method')
+    return {
+        'point_estimate': macro_f1(y_true, pred_a)-macro_f1(y_true, pred_b),
+        'ci_lower': float(lower),
+        'ci_upper': float(upper),
+        'n_donors': len(unique),
+        'draws': draws,
+        'seed': seed,
+        'positive_favors': 'first method',
+    }

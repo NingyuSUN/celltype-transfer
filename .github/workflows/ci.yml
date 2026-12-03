@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Set up Python 3.11 environment from lockfile
+        run: |
+          uv venv --python 3.11 .venv
+          uv pip install --python .venv/bin/python -r locks/scgpt-cpu.txt --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match
+          uv pip install --python .venv/bin/python --no-deps scgpt==0.2.4
+          uv pip install --python .venv/bin/python ruff
+      - name: Lint with ruff
+        run: .venv/bin/ruff check .
+      - name: Check Python bytecode compilation
+        run: |
+          .venv/bin/python - <<'PY'
+          import py_compile
+          import subprocess
+          files = [p for p in subprocess.check_output(['git', 'ls-files', '*.py'], text=True).splitlines() if p]
+          for path in files:
+              py_compile.compile(path, doraise=True)
+          print(f'compiled {len(files)} Python files')
+          PY
+      - name: Run pytest
+        run: .venv/bin/pytest -q

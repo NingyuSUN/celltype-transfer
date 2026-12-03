@@ -41,19 +41,19 @@ def symbols(n):
 def make(path, labels, excluded, donors, tissues, genes, rng, label_column):
     rows, blocks = [], []
     for d_i, donor in enumerate(donors):
-        for k, cls in enumerate(data.CLASSES+['excluded']):
+        for k, cls in enumerate([*data.CLASSES, 'excluded']):
             n = 6
             rate = np.full(len(genes), 0.3)
             if cls != 'excluded':
                 rate[k*12:(k+1)*12] = 6.0
             blocks.append(rng.poisson(rate, size=(n, len(genes))))
             label = labels[cls] if cls != 'excluded' else excluded
-            rows += [dict(donor_id=donor, tissue=tissues[(d_i+i) % len(tissues)], **{label_column: label})
+            rows += [{'donor_id': donor, 'tissue': tissues[(d_i+i) % len(tissues)], label_column: label}
                      for i in range(n)]
     counts = sparse.csr_matrix(np.vstack(blocks).astype(np.float32))
     obs = pd.DataFrame(rows)
     obs.index = [f'{path.stem}_{i}' for i in range(len(obs))]
-    var = pd.DataFrame(dict(feature_name=genes), index=[f'ENSG{i:011d}' for i in range(len(genes))])
+    var = pd.DataFrame({'feature_name': genes}, index=[f'ENSG{i:011d}' for i in range(len(genes))])
     adata = anndata.AnnData(X=counts.copy(), obs=obs, var=var)
     adata.raw = adata.copy()
     adata.write_h5ad(path)
@@ -68,7 +68,7 @@ def run(*args):
     subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, env=env, check=True)
 
 
-def test_end_to_end(tmp_path):
+def _setup_fixture(tmp_path):
     rng = np.random.default_rng(0)
     genes, vocab = symbols(120)
     source, target = tmp_path/'source.h5ad', tmp_path/'target.h5ad'
@@ -82,15 +82,32 @@ def test_end_to_end(tmp_path):
     protocol['features']['n_hvg'], protocol['training_cells']['per_class_cap'] = 100, 30
     protocol_path = tmp_path/'protocol.yaml'
     protocol_path.write_text(yaml.safe_dump(protocol))
+    return source, target, vocab_path, protocol, protocol_path
+
+
+def test_prepare_and_simple_baselines(tmp_path):
+    source, target, vocab_path, _, protocol_path = _setup_fixture(tmp_path)
     prepared, results = tmp_path/'prepared', tmp_path/'runs'
     run('scripts/prepare.py', '--source', source, '--target', target, '--vocab', vocab_path, '--output-root', prepared,
         '--protocol', protocol_path)
     receipt = json.loads((prepared/'prepare_receipt.json').read_text())
     assert receipt['target_labels_written'] is False and len(receipt['validation_donors']) == 3
-    assert 'cell_class' not in anndata.read_h5ad(prepared/'target.h5ad').obs
+    target_prepared = anndata.read_h5ad(prepared/'target.h5ad')
+    assert 'cell_class' not in target_prepared.obs
+    assert 'hvg_library' in target_prepared.obs
     run('scripts/run_methods.py', 'simple', '--prepared', prepared, '--output-root', results, '--protocol', protocol_path)
-    if not MODEL_DIR:
-        pytest.skip('SCGPT_MODEL_DIR not set; scGPT steps skipped after the simple baselines passed')
+    with np.load(results/'predictions/simple.npz', allow_pickle=False) as z:
+        assert z['B1_logistic_regression'].shape == (target_prepared.n_obs, len(data.CLASSES))
+        assert z['B2_knn_pca'].shape == (target_prepared.n_obs, len(data.CLASSES))
+
+
+@pytest.mark.skipif(not MODEL_DIR, reason='SCGPT_MODEL_DIR not set; scGPT checkpoint steps skipped')
+def test_end_to_end_with_scgpt(tmp_path):
+    source, target, vocab_path, protocol, protocol_path = _setup_fixture(tmp_path)
+    prepared, results = tmp_path/'prepared', tmp_path/'runs'
+    run('scripts/prepare.py', '--source', source, '--target', target, '--vocab', vocab_path, '--output-root', prepared,
+        '--protocol', protocol_path)
+    run('scripts/run_methods.py', 'simple', '--prepared', prepared, '--output-root', results, '--protocol', protocol_path)
     common = ['--prepared', prepared, '--output-root', results, '--model-dir', MODEL_DIR, '--device', 'cpu',
               '--protocol', protocol_path]
     run('scripts/run_methods.py', 'zero_shot', *common)
@@ -107,5 +124,4 @@ def test_end_to_end(tmp_path):
         '--protocol', protocol_path)
     table = pd.read_csv(tmp_path/'report/summary.tsv', sep='\t')
     assert set(table.method) >= {'B1_logistic_regression', 'B3_scgpt_zero_shot', 'M1_scgpt_finetune'}
-    # The synthetic marker genes are trivially separable for a linear model.
     assert table.loc[table.method.eq('B1_logistic_regression'), 'macro_f1'].min() > 0.9

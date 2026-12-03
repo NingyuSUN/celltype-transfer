@@ -33,5 +33,5 @@ support.run([python, 'scripts/run_methods.py', 'zero_shot_refit', '--prepared', 
              '--output-root', support.WORKING], log='ct2b_refit.log', env=env)
 support.run([python, 'scripts/seal.py', '--prediction-root', support.WORKING/'predictions', '--prediction-root', finetune,
              '--prediction-root', simple, '--output-root', support.WORKING/'sealed'], log='ct2b_seal.log', env=env)
-support.write_receipt('ct2b', dict(system=support.system_info(), embeddings=embeddings, code_archive=archive[0]))
+support.write_receipt('ct2b', {'system': support.system_info(), 'embeddings': embeddings, 'code_archive': archive[0]})
 print('CT2b complete')

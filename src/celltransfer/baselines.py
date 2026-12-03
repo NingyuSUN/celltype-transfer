@@ -1,4 +1,11 @@
-"""Simple baselines fitted on training cells, selected on validation donors."""
+"""Simple baselines fitted on training cells, selected on validation donors.
+
+B1 (logistic regression) and B2 (kNN on 50 PCs) normalize the 3,000 HVG counts
+by full-transcriptome library size (``obs['library']``) before ``log1p``,
+matching the CP10k denominator used during training-only HVG selection. Pass
+``library_col='hvg_library'`` to ``features()`` if normalizing over the 3,000
+HVGs alone for comparison with scGPT's HVG-subset ``normalize_total=1e4``.
+"""
 from __future__ import annotations
 
 import numpy as np
@@ -26,12 +33,16 @@ class GeneScaler:
         return scaled
 
 
-def features(adata):
-    return log_cp10k(adata.X, adata.obs.library.to_numpy())
+def features(adata, library_col: str = 'library'):
+    """log1p(count / library * 1e4); defaults to full-transcriptome ``obs['library']``."""
+    lib = adata.obs[library_col].to_numpy() if library_col in adata.obs else np.asarray(adata.X.sum(axis=1)).ravel()
+    return log_cp10k(adata.X, lib)
 
 
 def probabilities(model, x):
     """Class probabilities in the fixed CLASSES order, zero for classes unseen in fit."""
+    if x.shape[0] == 0:
+        return np.empty((0, len(CLASSES)), dtype=np.float64)
     p = model.predict_proba(x)
     full = np.zeros((p.shape[0], len(CLASSES)))
     full[:, [CLASSES.index(c) for c in model.classes_]] = p
@@ -44,25 +55,29 @@ def select(make, candidates, x_train, y_train, x_val, y_val):
         model = make(value).fit(x_train, y_train)
         scores.append(macro_f1(y_val, np.asarray(CLASSES)[probabilities(model, x_val).argmax(1)]))
     best = int(np.argmax(scores))
-    return make(candidates[best]).fit(x_train, y_train), dict(candidates=candidates, validation_macro_f1=scores,
-                                                              selected=candidates[best])
+    return make(candidates[best]).fit(x_train, y_train), {
+        'candidates': candidates,
+        'validation_macro_f1': scores,
+        'selected': candidates[best],
+    }
 
 
 def logistic(C):
     return LogisticRegression(C=C, max_iter=2000, solver='lbfgs')
 
 
-def run_simple(train, validation, target, *, lr_candidates, k_candidates, n_pcs=50, seed=2026):
+def run_simple(train, validation, target, *, lr_candidates, k_candidates, n_pcs=50, seed=2026, library_col='library'):
     y_train, y_val = train.obs.cell_class.to_numpy(), validation.obs.cell_class.to_numpy()
-    scaler = GeneScaler().fit(features(train))
-    x_train, x_val, x_target = (scaler.transform(features(a)) for a in (train, validation, target))
+    scaler = GeneScaler().fit(features(train, library_col=library_col))
+    x_train, x_val, x_target = (scaler.transform(features(a, library_col=library_col)) for a in (train, validation, target))
     out, info = {}, {}
     majority = max(CLASSES, key=lambda c: (y_train == c).sum())
     out['M0_majority'] = np.tile(np.eye(len(CLASSES))[CLASSES.index(majority)], (target.n_obs, 1))
-    info['M0_majority'] = dict(class_=majority)
+    info['M0_majority'] = {'class_': majority}
     model, info['B1_logistic_regression'] = select(logistic, lr_candidates, x_train, y_train, x_val, y_val)
     out['B1_logistic_regression'] = probabilities(model, x_target)
-    pca = PCA(n_components=n_pcs, random_state=seed).fit(x_train.toarray())
+    n_comp = min(n_pcs, x_train.shape[0], x_train.shape[1])
+    pca = PCA(n_components=n_comp, random_state=seed).fit(x_train.toarray())
     p_train, p_val, p_target = (pca.transform(x.toarray()) for x in (x_train, x_val, x_target))
     model, info['B2_knn_pca'] = select(lambda k: KNeighborsClassifier(n_neighbors=k), k_candidates,
                                        p_train, y_train, p_val, y_val)

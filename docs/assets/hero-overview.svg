@@ -1,13 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica Neue, Arial, sans-serif">
-  <title id="title">Cell-type transfer — evaluation pipeline and results</title>
-  <desc id="desc">In 17,750 endometrium cells from four target donors, macro F1 was 0.870 for kNN, 0.854 for fine-tuned scGPT and 0.850 for logistic regression. Fine-tuned scGPT did not meet the superiority rule.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" aria-labelledby="title desc" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, 'DejaVu Sans', Helvetica Neue, Arial, sans-serif">
+  <title id="title">Cell-type transfer — cross-study uterus benchmark and results</title>
+  <desc id="desc">In 17,750 endometrium cells from four unseen target donors, macro F1 was 0.870 for kNN on 50 PCs, 0.854 for fine-tuned scGPT, and 0.850 for logistic regression. Fine-tuned scGPT did not meet the prespecified superiority rule.</desc>
   <defs>
     <clipPath id="frame">
       <rect x="1" y="1" width="958" height="458" rx="12"/>
     </clipPath>
-    <marker id="arrow" viewBox="0 0 8 10" refX="7" refY="5" markerWidth="8" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
-      <path d="M1 1 L7 5 L1 9" stroke="#212427" stroke-width="1.5" fill="none"/>
-    </marker>
   </defs>
   <rect x="1" y="1" width="958" height="458" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
   <g clip-path="url(#frame)">
@@ -21,77 +18,80 @@
       <circle cx="250" cy="39" r="3.2"/>
       <circle cx="236.5" cy="56.5" r="2.8"/>
     </g>
-    <text x="24" y="38" font-size="13" fill="#A8F0B8" letter-spacing="0.8" font-weight="700">SINGLE-CELL</text>
-    <text x="24" y="56" font-size="13" fill="#A8F0B8" letter-spacing="0.8" font-weight="700">ANNOTATION</text>
-    <text x="23" y="107" font-size="30" fill="#FFFFFF" font-weight="700">Cell-type</text>
-    <text x="23" y="141" font-size="30" fill="#FFFFFF" font-weight="700">transfer</text>
-    <text x="24" y="181" font-size="16" fill="#FFFFFF">Human uterus</text>
-    <text x="24" y="202" font-size="16" fill="#FFFFFF">Endometrium and</text>
-    <text x="24" y="223" font-size="16" fill="#FFFFFF">myometrium</text>
+    <text x="24" y="38" font-size="13" fill="#A8F0B8" text-anchor="start" letter-spacing="0.8" font-weight="700">SINGLE-CELL</text>
+    <text x="24" y="56" font-size="13" fill="#A8F0B8" text-anchor="start" letter-spacing="0.8" font-weight="700">ANNOTATION</text>
+    <text x="23" y="107" font-size="30" fill="#FFFFFF" text-anchor="start" font-weight="700">Cell-type</text>
+    <text x="23" y="141" font-size="30" fill="#FFFFFF" text-anchor="start" font-weight="700">transfer</text>
+    <text x="24" y="181" font-size="16" fill="#FFFFFF" text-anchor="start">Human uterus</text>
+    <text x="24" y="202" font-size="16" fill="#FFFFFF" text-anchor="start">Endometrium and</text>
+    <text x="24" y="223" font-size="16" fill="#FFFFFF" text-anchor="start">myometrium</text>
     <path d="M24 248 H231 M24 299 H231 M24 350 H231" fill="none" stroke="#29BA74" stroke-width="1"/>
-    <text x="24" y="280" font-size="15.5" fill="#FFFFFF" font-weight="600">Garcia-Alonso 2021</text>
+    <text x="24" y="280" font-size="15.5" fill="#FFFFFF" text-anchor="start" font-weight="600">Garcia-Alonso 2021</text>
     <text x="231" y="280" font-size="13.5" fill="#A8F0B8" text-anchor="end" font-weight="600">Source</text>
-    <text x="24" y="331" font-size="15.5" fill="#FFFFFF" font-weight="600">PNAS 2024</text>
+    <text x="24" y="331" font-size="15.5" fill="#FFFFFF" text-anchor="start" font-weight="600">PNAS 2024</text>
     <text x="231" y="331" font-size="13.5" fill="#A8F0B8" text-anchor="end" font-weight="600">Target</text>
-    <text x="24" y="382" font-size="15.5" fill="#FFFFFF" font-weight="600">Kaggle T4</text>
+    <text x="24" y="382" font-size="15.5" fill="#FFFFFF" text-anchor="start" font-weight="600">Kaggle T4</text>
     <text x="231" y="382" font-size="13.5" fill="#A8F0B8" text-anchor="end" font-weight="600">Fine-tuning</text>
-    <text x="24" y="439" font-size="14" fill="#A8F0B8" font-weight="600">Open source  ·  MIT code</text>
+    <text x="24" y="439" font-size="14" fill="#A8F0B8" text-anchor="start" font-weight="600">Open source  ·  MIT code</text>
   </g>
   <g>
-    <text x="285" y="32" font-size="13" fill="#575757" letter-spacing="1" font-weight="700">HUMAN UTERUS  /  CROSS-STUDY EVALUATION</text>
-    <text x="285" y="70" font-size="27" fill="#03522D" font-weight="700">Simple 50-PC kNN beats fine-tuned scGPT</text>
-    <text x="285" y="101" font-size="27" fill="#03522D" font-weight="700">across uterus studies</text>
-    <text x="285" y="132" font-size="16" fill="#575757">Preregistered cross-study cell-type annotation</text>
-    <text x="285" y="153" font-size="16" fill="#575757">on 8 classes in unseen human donors.</text>
+    <text x="285" y="32" font-size="13" fill="#575757" text-anchor="start" letter-spacing="1" font-weight="700">HUMAN UTERUS  /  CROSS-STUDY EVALUATION</text>
+    <text x="285" y="70" font-size="27" fill="#03522D" text-anchor="start" font-weight="700">Simple 50-PC kNN beats fine-tuned scGPT</text>
+    <text x="285" y="101" font-size="27" fill="#03522D" text-anchor="start" font-weight="700">across uterus studies</text>
+    <text x="285" y="132" font-size="16" fill="#575757" text-anchor="start">Preregistered cross-study cell-type annotation</text>
+    <text x="285" y="153" font-size="16" fill="#575757" text-anchor="start">on 8 harmonized classes in unseen human donors.</text>
   </g>
-  <g aria-label="Evaluation workflow">
-    <path d="M394 201 H490" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M558 201 H654" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <path d="M722 201 H818" fill="none" stroke="#212427" stroke-width="1.5" marker-end="url(#arrow)"/>
-    <circle cx="852" cy="201" r="26" fill="none" stroke="#29BA74" stroke-dasharray="5,4"/>
-    <g text-anchor="middle">
+  <g aria-label="1. Map author labels; 2. Tune on source donors; 3. Seal target probabilities; 4. Score by tissue, resample donors">
+    <path d="M392 201 H492" fill="none" stroke="#212427" stroke-width="1.6"/>
+    <path d="M485 196 L492 201 L485 206" fill="none" stroke="#212427" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M556 201 H656" fill="none" stroke="#212427" stroke-width="1.6"/>
+    <path d="M649 196 L656 201 L649 206" fill="none" stroke="#212427" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M720 201 H814" fill="none" stroke="#212427" stroke-width="1.6"/>
+    <path d="M807 196 L814 201 L807 206" fill="none" stroke="#212427" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="852" cy="201" r="26" fill="none" stroke="#29BA74" stroke-width="1.5" stroke-dasharray="5,4"/>
+    <g>
       <circle cx="360" cy="201" r="18" fill="#03522D"/>
-      <text x="360" y="207" font-size="17" fill="#FFFFFF" font-weight="700">1</text>
-      <text x="360" y="249" font-size="15.5" fill="#212427" font-weight="700">Map author</text>
-      <text x="360" y="269" font-size="15.5" fill="#212427" font-weight="700">labels</text>
+      <text x="360" y="207" font-size="17" fill="#FFFFFF" text-anchor="middle" font-weight="700">1</text>
+      <text x="360" y="249" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">Map author</text>
+      <text x="360" y="269" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">labels</text>
     </g>
-    <g text-anchor="middle">
+    <g>
       <circle cx="524" cy="201" r="18" fill="#03522D"/>
-      <text x="524" y="207" font-size="17" fill="#FFFFFF" font-weight="700">2</text>
-      <text x="524" y="249" font-size="15.5" fill="#212427" font-weight="700">Tune on</text>
-      <text x="524" y="269" font-size="15.5" fill="#212427" font-weight="700">source donors</text>
+      <text x="524" y="207" font-size="17" fill="#FFFFFF" text-anchor="middle" font-weight="700">2</text>
+      <text x="524" y="249" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">Tune on</text>
+      <text x="524" y="269" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">source donors</text>
     </g>
-    <g text-anchor="middle">
+    <g>
       <circle cx="688" cy="201" r="18" fill="#29BA74"/>
-      <text x="688" y="207" font-size="17" fill="#03522D" font-weight="700">3</text>
-      <text x="688" y="249" font-size="15.5" fill="#212427" font-weight="700">Seal target</text>
-      <text x="688" y="269" font-size="15.5" fill="#212427" font-weight="700">probabilities</text>
+      <text x="688" y="207" font-size="17" fill="#03522D" text-anchor="middle" font-weight="700">3</text>
+      <text x="688" y="249" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">Seal target</text>
+      <text x="688" y="269" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">probabilities</text>
     </g>
-    <g text-anchor="middle">
+    <g>
       <circle cx="852" cy="201" r="18" fill="#29BA74"/>
-      <text x="852" y="207" font-size="17" fill="#03522D" font-weight="700">4</text>
-      <text x="852" y="249" font-size="15.5" fill="#212427" font-weight="700">Score by tissue,</text>
-      <text x="852" y="269" font-size="15.5" fill="#212427" font-weight="700">resample donors</text>
+      <text x="852" y="207" font-size="17" fill="#03522D" text-anchor="middle" font-weight="700">4</text>
+      <text x="852" y="249" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">Score by tissue,</text>
+      <text x="852" y="269" font-size="15.5" fill="#212427" text-anchor="middle" font-weight="700">resample donors</text>
     </g>
   </g>
   <g aria-label="Reported benchmark results">
-    <path d="M285 292 H932" stroke="#E2E8F0" fill="none"/>
+    <path d="M285 292 H930" stroke="#E2E8F0" fill="none"/>
     <rect x="285" y="292" width="247" height="146" rx="6" fill="#D7FDEA"/>
     <g>
-      <text x="299" y="349" font-size="40" fill="#03522D" font-weight="700">0.870</text>
-      <text x="299" y="379" font-size="15.5" fill="#212427" font-weight="700">kNN on 50 PCs</text>
-      <text x="299" y="405" font-size="13.5" fill="#575757">Endometrium macro F1 · 4 donors</text>
+      <text x="299" y="349" font-size="40" fill="#03522D" text-anchor="start" font-weight="700">0.870</text>
+      <text x="299" y="379" font-size="15.5" fill="#212427" text-anchor="start" font-weight="700">kNN on 50 PCs</text>
+      <text x="299" y="405" font-size="13.5" fill="#575757" text-anchor="start">Endometrium macro F1 · 4 donors</text>
     </g>
     <g>
-      <text x="553" y="349" font-size="40" fill="#197A56" font-weight="700">0.854</text>
-      <text x="553" y="379" font-size="15.5" fill="#212427" font-weight="700">Fine-tuned scGPT</text>
-      <text x="553" y="405" font-size="13.5" fill="#575757">Gap vs kNN ·</text>
-      <text x="553" y="424" font-size="13.5" fill="#575757">95% CI [-0.021, +0.008]</text>
+      <text x="553" y="349" font-size="40" fill="#197A56" text-anchor="start" font-weight="700">0.854</text>
+      <text x="553" y="379" font-size="15.5" fill="#212427" text-anchor="start" font-weight="700">Fine-tuned scGPT</text>
+      <text x="553" y="405" font-size="13.5" fill="#575757" text-anchor="start">Gap vs kNN ·</text>
+      <text x="553" y="424" font-size="13.5" fill="#575757" text-anchor="start">95% CI [-0.021, +0.008]</text>
     </g>
     <g>
-      <text x="750" y="349" font-size="40" fill="#197A56" font-weight="700">0.850</text>
-      <text x="750" y="379" font-size="15.5" fill="#212427" font-weight="700">Logistic regression</text>
-      <text x="750" y="405" font-size="13.5" fill="#575757">Endometrium macro F1</text>
+      <text x="750" y="349" font-size="40" fill="#197A56" text-anchor="start" font-weight="700">0.850</text>
+      <text x="750" y="379" font-size="15.5" fill="#212427" text-anchor="start" font-weight="700">Logistic regression</text>
+      <text x="750" y="405" font-size="13.5" fill="#575757" text-anchor="start">Endometrium macro F1</text>
     </g>
   </g>
   <rect x="1" y="1" width="958" height="458" rx="12" fill="none" stroke="#E2E8F0" stroke-width="1.5"/>
